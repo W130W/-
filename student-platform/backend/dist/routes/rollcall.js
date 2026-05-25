@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const rollCallController_1 = require("../controllers/rollCallController");
+const auth_1 = require("../middleware/auth");
+const router = (0, express_1.Router)();
+router.use(auth_1.authenticate);
+router.get('/', rollCallController_1.getRollCalls);
+router.post('/', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), rollCallController_1.createRollCall);
+router.put('/record', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), rollCallController_1.updateRollCallRecord);
+router.post('/submit', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), rollCallController_1.submitRollCall);
+router.get('/absence', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), rollCallController_1.getAbsenceStats);
+router.get('/direction-count', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), rollCallController_1.getDirectionStudentCount);
+router.get('/:id', rollCallController_1.getRollCallDetail);
+exports.default = router;

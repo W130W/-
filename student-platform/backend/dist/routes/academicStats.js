@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_1 = require("../middleware/auth");
+const academicStatsController_1 = require("../controllers/academicStatsController");
+const router = (0, express_1.Router)();
+router.get('/direction-stats', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getAcademicStatsByDirection);
+router.get('/direction-ranking', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getDirectionRanking);
+router.get('/student-ranking', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getStudentRankingByDirection);
+router.get('/overview', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getDepartmentAcademicOverview);
+router.get('/dashboard-stats', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getDashboardStats);
+router.get('/attendance-trend', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getAttendanceTrend);
+router.get('/grade-distribution', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getGradeDistribution);
+router.get('/warning-distribution', auth_1.authenticate, (0, auth_1.requireRole)('department_head'), academicStatsController_1.getWarningDistribution);
+exports.default = router;

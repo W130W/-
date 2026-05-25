@@ -1,0 +1,1 @@
+﻿const {createClient}=require('@libsql/client');const path=require('path');const db=createClient({url:'file:'+path.join(__dirname,'data/student_platform.db')});db.execute('SELECT u.id,u.username,u.real_name,u.role FROM users ORDER BY id').then(r=>{r.rows.forEach(row=>console.log('id='+row.id+' user='+row.username+' name='+row.real_name+' role='+row.role));process.exit(0);});

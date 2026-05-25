@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理平台 - 核心功能海报</title>
+    <!-- 引入 html2pdf 库用于导出 PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* CSS Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #E2E8F0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 0;
+            /* 使用系统默认的现代无衬线字体，保证专业感 */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 导出按钮 */
+        .export-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: #2563EB;
+            color: #fff;
+            border: none;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 100px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .export-btn:hover {
+            background: #1D4ED8;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.5);
+        }
+
+        /* 海报容器：1080x1920，标准的 9:16 高清尺寸 */
+        .poster {
+            width: 1080px;
+            height: 1920px;
+            background: #F8FAFC;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.3);
+            /* 保证内容不超出边界 */
+            box-sizing: border-box;
+        }
+
+        /* 背景装饰 */
+        .bg-blob-1 {
+            position: absolute;
+            top: 20%;
+            left: -15%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, rgba(255,255,255,0) 70%);
+            z-index: 0;
+        }
+        .bg-blob-2 {
+            position: absolute;
+            top: 50%;
+            right: -20%;
+            width: 900px;
+            height: 900px;
+            background: radial-gradient(circle, rgba(16,185,129,0.06) 0%, rgba(255,255,255,0) 70%);
+            z-index: 0;
+        }
+
+        /* 头部设计 */
+        .header {
+            height: 320px;
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 80px;
+            color: white;
+            clip-path: polygon(0 0, 100% 0, 100% 88%, 0% 100%);
+            flex-shrink: 0;
+        }
+
+        /* 头部网格纹理 */
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        .header-tag {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: #93C5FD;
+            padding: 6px 20px;
+            border-radius: 100px;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            width: fit-content;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .header h1 {
+            font-size: 68px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            margin-bottom: 12px;
+            color: #F8FAFC;
+        }
+
+        .header p {
+            font-size: 28px;
+            color: #94A3B8;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+
+        /* 内容主体 */
+        .main {
+            flex: 1;
+            padding: 20px 80px;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        /* 横向功能卡片，解决文字换行和拥挤问题 */
+        .card {
+            background: #FFFFFF;
+            border-radius: 28px;
+            padding: 30px 40px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            box-shadow: 0 15px 35px -10px rgba(0,0,0,0.04);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 8px;
+        }
+
+        .card-1::before { background: #3B82F6; }
+        .card-2::before { background: #10B981; }
+        .card-3::before { background: #8B5CF6; }
+        .card-4::before { background: #F59E0B; }
+
+        .card-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 56px;
+            flex-shrink: 0;
+        }
+
+        .card-1 .card-icon { background: #EFF6FF; color: #3B82F6; }
+        .card-2 .card-icon { background: #ECFDF5; color: #10B981; }
+        .card-3 .card-icon { background: #F5F3FF; color: #8B5CF6; }
+        .card-4 .card-icon { background: #FFFBEB; color: #F59E0B; }
+
+        .card-content {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .card-desc {
+            font-size: 24px;
+            color: #475569;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .desc-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .bullet {
+            color: #94A3B8;
+            font-size: 24px;
+            line-height: 1.5;
+        }
+        
+        .card-1 .bullet { color: #3B82F6; }
+        .card-2 .bullet { color: #10B981; }
+        .card-3 .bullet { color: #8B5CF6; }
+        .card-4 .bullet { color: #F59E0B; }
+
+        strong {
+            color: #1E293B;
+            font-weight: 600;
+        }
+
+        /* 底部信息区 */
+        .footer {
+            height: 240px;
+            background: #0F172A;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 80px;
+            color: white;
+            border-top: 4px solid #3B82F6;
+            flex-shrink: 0;
+            box-sizing: border-box; /* 确保不溢出 */
+        }
+
+        .footer-left {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .slogan {
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, #60A5FA, #34D399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-slogan {
+            font-size: 20px;
+            color: #94A3B8;
+            letter-spacing: 1px;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            background: rgba(255,255,255,0.05);
+            padding: 24px 30px;
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .contact-text {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            gap: 8px;
+        }
+
+        .contact-name {
+            font-size: 22px;
+            color: #CBD5E1;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .contact-phone {
+            font-size: 36px;
+            font-weight: 800;
+            color: #F8FAFC;
+            letter-spacing: 2px;
+        }
+
+        .qr-wrapper {
+            background: #FFFFFF;
+            padding: 10px;
+            border-radius: 16px;
+        }
+
+        .qr-code {
+            width: 120px;
+            height: 120px;
+            display: block;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        /* 响应式缩放，以便在电脑屏幕上完整预览，但这不会影响 PDF 导出，因为我们用的绝对像素 */
+        @media screen {
+            @media (max-width: 1300px) {
+                .poster { transform: scale(0.8); transform-origin: top center; }
+                body { min-height: 1600px; }
+            }
+            @media (max-width: 900px) {
+                .poster { transform: scale(0.6); transform-origin: top center; }
+                body { min-height: 1200px; }
+            }
+            @media (max-width: 600px) {
+                .poster { transform: scale(0.4); transform-origin: top center; }
+                body { min-height: 800px; }
+            }
+        }
+
+        /* PDF 打印时专用样式，移除所有边距、阴影和居中干扰，确保 1:1 完美导出 */
+        @media print {
+            @page {
+                size: 1080px 1920px;
+                margin: 0;
+            }
+            body {
+                margin: 0;
+                padding: 0;
+                display: block;
+                min-height: auto;
+                background-color: transparent;
+            }
+            .poster {
+                position: absolute;
+                top: 0;
+                left: 0;
+                margin: 0;
+                box-shadow: none;
+                border: none;
+            }
+            .export-btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 悬浮的导出按钮 -->
+    <button class="export-btn" onclick="exportToPDF()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        导出高清 PDF
+    </button>
+
+    <!-- 1080x1920 海报容器 -->
+    <div class="poster" id="poster">
+        
+        <div class="bg-blob-1"></div>
+        <div class="bg-blob-2"></div>
+
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-tag">全新升级版</div>
+            <h1>云学平台</h1>
+            <p>全场景 · 数字化 · 智能协同的高校实训管理生态</p>
+        </div>
+
+        <!-- 核心功能区 -->
+        <div class="main">
+            
+            <!-- 卡片 1 -->
+            <div class="card card-1">
+                <div class="card-icon">⏰</div>
+                <div class="card-content">
+                    <h3 class="card-title">智能考勤与预警中心</h3>
+                    <div class="card-desc">
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>支持每日<strong>上下午分段打卡</strong>与请假流转，考勤日历直观展现出勤轨迹。</div>
+                        </div>
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>特设<strong>连缺预警</strong>与挂科预警机制，班主任可一键精准追踪高危学生，自动生成多维度月度报表。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片 2 -->
+            <div class="card card-2">
+                <div class="card-icon">📚</div>
+                <div class="card-content">
+                    <h3 class="card-title">全场景沉浸式学习中心</h3>
+                    <div class="card-desc">
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>海量资源库按专业专区精细化管理，完美支持<strong>视频、PDF、图文等多格式</strong>在线学习。</div>
+                        </div>
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>系统自动追踪学习进度与<strong>秒级时长</strong>，内置多维度排行榜，全面激发学生自驱力。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片 3 -->
+            <div class="card card-3">
+                <div class="card-icon">📝</div>
+                <div class="card-content">
+                    <h3 class="card-title">在线评测与作业闭环</h3>
+                    <div class="card-desc">
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>支持单选、多选、填空等<strong>全题型在线作答</strong>与系统自动精准评分。</div>
+                        </div>
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>支持高达 200MB <strong>大型附件上传提交</strong>，具备作业截止倒计时提醒与教师端在线批改、打回重做机制。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片 4 -->
+            <div class="card card-4">
+                <div class="card-icon">📊</div>
+                <div class="card-content">
+                    <h3 class="card-title">千人千面数据驾驶舱</h3>
+                    <div class="card-desc">
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>为校长、系主任、教师量身定制<strong>专属数据大屏</strong>与统计分析视角。</div>
+                        </div>
+                        <div class="desc-item">
+                            <span class="bullet">✦</span>
+                            <div>考勤趋势、成绩分布、性别比例、预警统计一目了然，支持<strong>一键导出 Excel 报表</strong>及快速打印。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部联系方式 -->
+        <div class="footer">
+            <div class="footer-left">
+                <div class="slogan">赋能教育，智启未来</div>
+                <div class="sub-slogan">打造高效率的数字化校园管理新体验</div>
+            </div>
+            
+            <div class="footer-right">
+                <div class="contact-text">
+                    <div class="contact-name">联系人：佟经理</div>
+                    <div class="contact-phone">135 8282 6331</div>
+                </div>
+                <div class="qr-wrapper">
+                    <img class="qr-code" src="b5cd85284bc036a7dddbcb0ecf06a9c6.jpg" alt="企业微信二维码">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 导出 PDF 的逻辑 -->
+    <script>
+        function exportToPDF() {
+            const element = document.getElementById('poster');
+            const opt = {
+                margin:       0,
+                filename:     '学生管理平台-核心功能海报.pdf',
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+                // 1080 x 1920 尺寸导出
+                jsPDF:        { unit: 'px', format: [1080, 1920], orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

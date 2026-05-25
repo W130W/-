@@ -1,0 +1,42 @@
+import { Router } from 'express';
+import authRoutes from './auth';
+import adminRoutes from './admin';
+import checkinRoutes from './checkin';
+import learningRoutes from './learning';
+import assignmentRoutes from './assignment';
+import notificationRoutes from './notification';
+import statsRoutes from './stats';
+import examRoutes from './exam';
+import leaveRoutes from './leave';
+import contactRoutes from './contact';
+import aiRoutes from './ai';
+import weeklyReportRoutes from './weeklyReport';
+import schoolRoutes from './school';
+import deptHeadRoutes from './deptHead';
+import teachingRoutes from './teaching';
+import scoreManagementRoutes from './scoreManagement';
+import academicStatsRoutes from './academicStats';
+import complaintRoutes from './complaint';
+
+const router = Router();
+
+router.use('/auth', authRoutes);
+router.use('/admin', adminRoutes);
+router.use('/schools', schoolRoutes);
+router.use('/checkin', checkinRoutes);
+router.use('/learning', learningRoutes);
+router.use('/assignments', assignmentRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/stats', statsRoutes);
+router.use('/exams', examRoutes);
+router.use('/leaves', leaveRoutes);
+router.use('/chat', contactRoutes);
+router.use('/ai', aiRoutes);
+router.use('/weekly-reports', weeklyReportRoutes);
+router.use('/dept-head', deptHeadRoutes);
+router.use('/teaching', teachingRoutes);
+router.use('/score-management', scoreManagementRoutes);
+router.use('/academic-stats', academicStatsRoutes);
+router.use('/complaints', complaintRoutes);
+
+export default router;

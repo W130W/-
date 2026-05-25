@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const leaveController_1 = require("../controllers/leaveController");
+const auth_1 = require("../middleware/auth");
+const router = (0, express_1.Router)();
+router.use(auth_1.authenticate);
+router.get('/', leaveController_1.getLeaves);
+router.get('/students', (0, auth_1.requireRole)('teacher'), leaveController_1.getStudentLeavesForTeacher);
+router.post('/', (0, auth_1.requireRole)('student', 'teacher'), leaveController_1.applyLeave);
+router.patch('/:id/approve', leaveController_1.approveLeave);
+router.patch('/:id/return', leaveController_1.returnFromLeave);
+router.patch('/:id/cancel', leaveController_1.cancelLeave);
+exports.default = router;

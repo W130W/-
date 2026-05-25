@@ -1,0 +1,18 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const contactController_1 = require("../controllers/contactController");
+const auth_1 = require("../middleware/auth");
+const router = (0, express_1.Router)();
+router.use(auth_1.authenticate);
+router.get('/contacts', contactController_1.getContacts);
+router.get('/groups', contactController_1.getMyGroups);
+router.post('/groups', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), contactController_1.createGroup);
+router.post('/groups/join', contactController_1.joinGroup);
+router.get('/groups/:id', contactController_1.getGroupDetail);
+router.get('/groups/:id/messages', contactController_1.getMessages);
+router.post('/groups/:id/messages', contactController_1.sendMessage);
+router.post('/groups/:id/refresh-code', contactController_1.refreshGroupCode);
+router.delete('/groups/:id/leave', contactController_1.leaveGroup);
+router.delete('/groups/:id', contactController_1.dissolveGroup);
+exports.default = router;

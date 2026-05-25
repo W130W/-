@@ -1,0 +1,16 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_1 = require("../middleware/auth");
+const weeklyReportController_1 = require("../controllers/weeklyReportController");
+const router = (0, express_1.Router)();
+router.use(auth_1.authenticate);
+router.post('/', (0, auth_1.requireRole)('student'), weeklyReportController_1.submitReport);
+router.post('/preview', (0, auth_1.requireRole)('student'), weeklyReportController_1.previewReport);
+router.get('/', weeklyReportController_1.getReports);
+router.get('/my-stats', (0, auth_1.requireRole)('student'), weeklyReportController_1.getMyWeekStats);
+router.get('/students', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), weeklyReportController_1.getStudentList);
+router.post('/class-analysis', (0, auth_1.requireRole)('teacher', 'admin', 'principal', 'department_head'), weeklyReportController_1.generateClassAnalysis);
+router.get('/:id', weeklyReportController_1.getReportDetail);
+router.post('/:id/regenerate', weeklyReportController_1.regenerateAI);
+exports.default = router;
